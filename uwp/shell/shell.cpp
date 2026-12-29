@@ -356,7 +356,7 @@ Shell::Shell(SDL_Renderer* renderer, ShellOptions options)
     };
     font_ = load_font(root / L"fonts" / L"ChiKareGo2.ttf", 32.0f);
     if (!font_) font_ = ImGui::GetIO().Fonts->AddFontDefault();
-    ui_font_ = load_font(root / L"fonts" / L"contm.ttf", 36.0f);
+    ui_font_ = load_font(root / L"fonts" / L"Exo2-Medium.ttf", 36.0f);
     if (!ui_font_) ui_font_ = font_;
     {
         std::ifstream fps_file(options_.local_root / L"shell-fps.txt");
@@ -1140,7 +1140,7 @@ void Shell::draw_details_card(const Game& game, float alpha) {
         draw->PopClipRect();
     }
 
-    // Title (contm UI font)
+    // Title (Exo 2 UI font)
     draw->AddText(ui_font_, 38.0f * scale_, at(708, 728), rgba(40, 52, 80, alpha), shown_title.c_str(), nullptr,
                   1004.0f * scale_);
 
@@ -3054,7 +3054,7 @@ void Shell::draw_page() {
 
         draw->AddText(ui_font_, 26.0f * scale_, at(520, 600), kInk, "Xbox Series / UWP Port");
         draw->AddText(font_, 24.0f * scale_, at(520, 634), rgba(40, 52, 80, 0.85f),
-                      "Ported and maintained by Marcelo Frau\n(marcelofrau): UWP runtime, Mesa Dozen\nXbox fixes, XAudio2 backend & P5 shell.",
+                      "Ported and maintained by Marcelo Frau\n(marcelofrau): UWP runtime, Mesa Dozen\nXbox fixes, XAudio2 backend & P5 shell.\nGame Vault version by Skitzelles.",
                       nullptr, 554.0f * scale_);
 
         draw->AddText(font_, 22.0f * scale_, at(520, 748), rgba(40, 52, 80, 0.62f),
@@ -3069,11 +3069,13 @@ void Shell::draw_page() {
         const char* tech_body =
             "Renderer: paraLLEl-RDP & Granite (Themaister)\n"
             "  running on Mesa Dozen (Vulkan over D3D12)\n\n"
+            "Xbox graphics and SDL3 work: SternXD\n\n"
             "Platform: Rust core, SDL3, XAudio2, Dear ImGui\n\n"
             "Trophies: RetroAchievements (rcheevos)\n\n"
             "Box Art & Info: Libretro Thumbnails & Wikipedia\n\n"
             "Browser Icons: Tela icon theme (vinceliuice,\n"
-            "  GPL-3.0)";
+            "  GPL-3.0)\n"
+            "Fonts: Exo 2, ChiKareGo2 by Giles Booth";
         draw->AddText(font_, 24.0f * scale_, at(1146, 466), rgba(40, 52, 80, 0.88f), tech_body, nullptr, 560.0f * scale_);
         break;
     }

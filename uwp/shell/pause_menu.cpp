@@ -514,7 +514,7 @@ bool g64_pause_open(const G64PauseState* state, const char* title) {
     io.IniFilename = nullptr;
     io.BackendFlags |= ImGuiBackendFlags_RendererHasTextures | ImGuiBackendFlags_RendererHasVtxOffset;
     menu->text = load_font(L"ChiKareGo2.ttf", 32.0f);
-    menu->title_font = load_font(L"contm.ttf", 36.0f);
+    menu->title_font = load_font(L"Exo2-Medium.ttf", 36.0f);
     return true;
 }
 

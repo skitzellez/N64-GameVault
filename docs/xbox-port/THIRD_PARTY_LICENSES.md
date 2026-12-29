@@ -18,6 +18,10 @@ This package bundles or builds upon the following third-party software:
 | **Dear ImGui** | MIT | https://github.com/ocornut/imgui |
 | **rcheevos (RetroAchievements)** | MIT | https://github.com/RetroAchievements/rcheevos |
 | **mupen64plus & ares** (portions adapted in upstream Gopher64) | GPL-2.0 / ISC | https://github.com/mupen64plus/mupen64plus-core · https://github.com/ares-emulator/ares |
+| **Tela icon theme** (file browser icons) | GPL-3.0 | https://github.com/vinceliuice/Tela-icon-theme by vinceliuice |
+| **Exo 2** (menu font) | SIL Open Font License 1.1 | https://github.com/googlefonts/Exo-2.0 (text: `Licenses\Exo2-OFL.txt`; medium weight made from the variable font) |
+| **ChiKareGo2** (menu font) by Giles Booth | Creative Commons Attribution | https://www.pentacom.jp/pentacom/bitfontmaker2/gallery/?id=3780 |
+| **Box art and game info** (fetched when online, not in the package) | Their own terms | Libretro Thumbnails, https://github.com/libretro-thumbnails; Wikipedia |
 | **Microsoft.VCLibs (UWP C++ Runtime)** | Microsoft Software License Terms | Redistributed as `Dependencies\x64\Microsoft.VCLibs.x64.14.00.appx` |
 
 ## Source Code Offer (GPL-3.0)

@@ -171,7 +171,7 @@ private:
     std::string launch_path_;
     std::shared_ptr<NetplayPage> netplay_;
     ImFont* font_ = nullptr;     // ChiKareGo2: descriptions, details card, hints
-    ImFont* ui_font_ = nullptr;  // contm: sidebar menu, page titles, headers, row labels
+    ImFont* ui_font_ = nullptr;  // Exo 2: sidebar menu, page titles, headers, row labels
     Texture background_, sidebar_, mascot_, wordmark_, resume_icon_;
     Texture player_icons_[4], netplay_icons_[8];
     std::vector<Texture> icons_;
