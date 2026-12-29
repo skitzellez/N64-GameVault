@@ -104,6 +104,8 @@ void save(const std::string& path) {
 }
 }  // namespace
 
+extern "C" bool g64_gv_active() { return true; }  // the host tells the menu that Game Vault started the game
+
 int main(int argc, char** argv) {
     if (argc < 3) return 2;
     const std::string out = argv[1];

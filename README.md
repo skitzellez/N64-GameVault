@@ -23,7 +23,7 @@
 <!-- gv-buttons:end -->
 
 <p align="center">
-  <img src="docs/assets/screenshots/pause-menu.png" alt="The menu over a running game" width="720">
+  <img src="docs/assets/screenshots/gv-menu.png" alt="The menu over a running game" width="720">
 </p>
 
 ## 🎮 What it is
