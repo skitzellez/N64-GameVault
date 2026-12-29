@@ -136,7 +136,7 @@ jobs:
           "LIBCLANG_PATH=$bin" >> $env:GITHUB_ENV
 
       - name: Cache UWP SDL3 / SDL3_ttf dependencies
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: out/uwp-deps
           key: uwp-deps-x64-${{ hashFiles('scripts/uwp/build-deps.ps1', 'scripts/uwp/SDL3-pointer-access.patch') }}
@@ -151,7 +151,7 @@ jobs:
           ./scripts/uwp/build-deps.ps1 -Config Release
 
       - name: Cache Mesa Dozen DLLs
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: out/uwp-dozen
           key: uwp-dozen-x64-${{ hashFiles('scripts/uwp/fetch-dozen.ps1') }}
