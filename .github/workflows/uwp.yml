@@ -203,14 +203,14 @@ jobs:
           fetch-depth: 0
 
       - name: Download distributable
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: gopher64-uwp-${{ needs.build.outputs.version }}
           path: release-assets
 
       - name: Download debug symbols
         if: needs.build.outputs.has_symbols == 'true'
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: gopher64-uwp-${{ needs.build.outputs.version }}-symbols
           path: release-assets
