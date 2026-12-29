@@ -19,6 +19,10 @@ FILE* g_file = nullptr;
 HANDLE g_file_handle = INVALID_HANDLE_VALUE; // raw handle for the crash logger (no CRT locks)
 std::thread* g_pump = nullptr;               // heap: a static joinable thread would terminate on exit
 volatile LONG g_crash_lines = 0;
+uintptr_t g_module_base = 0;                 // this module, when it is not the .exe
+unsigned long long g_module_size = 0;
+void (*g_set_filter)(long (*)(void*)) = nullptr;
+void (*g_on_crash)() = nullptr;
 
 int format_prefix(char* out, size_t size, const char* tag) {
     SYSTEMTIME now{};
@@ -48,6 +52,11 @@ const wchar_t* module_for(const void* address, uintptr_t* base_out) {
     static const wchar_t* const names[] = {
         nullptr, L"vulkan_dzn.dll", L"dxil.dll", L"SDL3.dll", L"SDL3_ttf.dll", L"d3d12.dll", L"D3D12Core.dll",
         L"dxgi.dll", L"ucrtbase.dll", L"vcruntime140_app.dll", L"msvcp140_app.dll", L"KernelBase.dll", L"ntdll.dll"};
+    const auto own = reinterpret_cast<uintptr_t>(address);
+    if (g_module_base && own >= g_module_base && own < g_module_base + g_module_size) {
+        *base_out = g_module_base;
+        return L"gopher64";
+    }
     for (const wchar_t* name : names) {
         auto base = reinterpret_cast<uintptr_t>(GetModuleHandleW(name));
         if (!base) continue;
@@ -68,6 +77,7 @@ const wchar_t* module_for(const void* address, uintptr_t* base_out) {
 LONG WINAPI crash_logger(EXCEPTION_POINTERS* info) {
     const DWORD code = info->ExceptionRecord->ExceptionCode;
     if (InterlockedIncrement(&g_crash_lines) > 1) return EXCEPTION_CONTINUE_SEARCH;
+    if (g_on_crash) g_on_crash();
 
     uintptr_t base = 0;
     const void* address = info->ExceptionRecord->ExceptionAddress;
@@ -133,6 +143,14 @@ void redirect_stdio() {
 }
 } // namespace
 
+void host_log_set_module(const void* base, unsigned long long size, void (*set_filter)(long (*filter)(void*))) {
+    g_module_base = reinterpret_cast<uintptr_t>(base);
+    g_module_size = size;
+    g_set_filter = set_filter;
+}
+
+void host_log_on_crash(void (*callback)()) { g_on_crash = callback; }
+
 bool host_log_open(const std::wstring& dir) {
     const auto path = std::filesystem::path(dir) / L"gopher64-host.log";
     std::error_code error;
@@ -142,7 +160,8 @@ bool host_log_open(const std::wstring& dir) {
         g_file = _wfsopen(path.c_str(), L"w", _SH_DENYNO);
         if (g_file) g_file_handle = reinterpret_cast<HANDLE>(_get_osfhandle(_fileno(g_file)));
     }
-    SetUnhandledExceptionFilter(crash_logger);
+    if (g_set_filter) g_set_filter([](void* info) -> long { return crash_logger(static_cast<EXCEPTION_POINTERS*>(info)); });
+    else SetUnhandledExceptionFilter(crash_logger);
     host_log("host", std::string("log opened; previous run kept as gopher64-host.prev.log; debugger ") +
                          (IsDebuggerPresent() ? "attached (VS shows faults; the crash logger stays silent)"
                                               : "not attached (unhandled faults are logged as [crash])"));
@@ -202,7 +221,7 @@ void host_log_close() {
         delete g_pump;
         g_pump = nullptr;
     }
-    SetUnhandledExceptionFilter(nullptr);
+    if (!g_set_filter) SetUnhandledExceptionFilter(nullptr);
     std::lock_guard<std::mutex> lock(g_mutex);
     g_file_handle = INVALID_HANDLE_VALUE;
     if (g_file) std::fclose(g_file);

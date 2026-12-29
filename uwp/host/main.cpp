@@ -18,6 +18,7 @@
 #include <string>
 
 #include "gamevault.h"
+#include "gv_entry.h"
 #include "host_log.h"
 #include "probe_server.h"
 #include "remote_control.h"
@@ -307,7 +308,12 @@ int main(int, char**) {
         pkg_ver_str = std::to_string(version.Major) + "." + std::to_string(version.Minor) + "." +
                       std::to_string(version.Build) + "." + std::to_string(version.Revision);
         dev_family_str = utf8(std::wstring(family->Data(), family->Length()));
-        log("package " + pkg_ver_str + "; device family " + dev_family_str + "; host build " + configuration);
+        const std::string module_version = gv_module_version();
+        if (!module_version.empty() && module_version != pkg_ver_str) {
+            log("module " + module_version);
+            pkg_ver_str = module_version;
+        }
+        log("version " + pkg_ver_str + "; device family " + dev_family_str + "; host build " + configuration);
         // shortcut: PC mimics the assumed Xbox D3D12 caps (D-07); confirm against Xbox G64-DZN-CAPS, env.txt DZN_DEBUG overrides
         if (std::wstring(family->Data(), family->Length()) != L"Windows.Xbox" &&
             // The barriers trimmed for the console corrupt 3D on desktop drivers, so PC asks for the full set.
@@ -688,5 +694,8 @@ int main(int, char**) {
     gopher64_uwp_clear_resume();
     log("Host exiting with code " + std::to_string(result));
     close_log();
+    gv_run_state("closed");
     return result;
 }
+
+int gv_start() { return SDL_RunApp(0, nullptr, SDL_main, nullptr); }

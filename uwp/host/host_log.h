@@ -13,6 +13,13 @@
 // debugger.
 bool host_log_open(const std::wstring& dir);
 
+// When the app runs from a module that Windows did not start itself: where it sits, for crash lines, and how its crash
+// filter is installed. Call before host_log_open.
+void host_log_set_module(const void* base, unsigned long long size, void (*set_filter)(long (*filter)(void*)));
+
+// Called once when a crash is logged (no allocations, no locks).
+void host_log_on_crash(void (*callback)());
+
 // Thread-safe. `tag` is a short source label such as "host" or "rust".
 void host_log(const char* tag, const std::string& message);
 

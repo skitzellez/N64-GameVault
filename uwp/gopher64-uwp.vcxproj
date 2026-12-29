@@ -69,6 +69,8 @@
   <ItemGroup>
     <ClCompile Include="host\main.cpp"><CompileAsWinRT>true</CompileAsWinRT></ClCompile>
     <ClCompile Include="host\gamevault.cpp"><CompileAsWinRT>true</CompileAsWinRT></ClCompile>
+    <ClCompile Include="host\gv_entry.cpp"><CompileAsWinRT>true</CompileAsWinRT></ClCompile>
+    <ClCompile Include="host\gv_module_throw.cpp" />
     <ClCompile Include="host\dozen_probe.cpp" />
     <ClCompile Include="host\host_log.cpp" />
     <ClCompile Include="host\probe_server.cpp" />
