@@ -3,10 +3,10 @@
          xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
          xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
          IgnorableNamespaces="uap rescap">
-  <Identity Name="Gopher64.UWP" Publisher="CN=CMake Test Cert" Version="@GOPHER64_PACKAGE_VERSION@" />
+  <Identity Name="GamerDad.Gopher64ForGameVault" Publisher="CN=GamerDad" Version="@GOPHER64_PACKAGE_VERSION@" />
   <Properties>
-    <DisplayName>Gopher64</DisplayName>
-    <PublisherDisplayName>Gopher64 UWP</PublisherDisplayName>
+    <DisplayName>Gopher64 for Game Vault</DisplayName>
+    <PublisherDisplayName>Game Vault</PublisherDisplayName>
     <Logo>Assets\StoreLogo.png</Logo>
   </Properties>
   <Dependencies>
@@ -15,7 +15,7 @@
   <Resources><Resource Language="x-generate" /></Resources>
   <Applications>
     <Application Id="App" Executable="$targetnametoken$.exe" EntryPoint="Gopher64.App">
-      <uap:VisualElements DisplayName="Gopher64" Description="Gopher64 - Nintendo 64 emulator"
+      <uap:VisualElements DisplayName="Gopher64 for Game Vault" Description="Nintendo 64 emulator for Game Vault"
                           Square150x150Logo="Assets\Square150x150Logo.png"
                           Square44x44Logo="Assets\Square44x44Logo.png" BackgroundColor="transparent">
         <uap:DefaultTile Square71x71Logo="Assets\Square71x71Logo.png"
@@ -24,6 +24,11 @@
         <uap:LockScreen Notification="badge" BadgeLogo="Assets\LockScreenLogo.png" />
         <uap:SplashScreen Image="Assets\SplashScreen.png" BackgroundColor="#F14356" />
       </uap:VisualElements>
+      <Extensions>
+        <uap:Extension Category="windows.protocol">
+          <uap:Protocol Name="gamevault-n64"><uap:DisplayName>Gopher64 for Game Vault</uap:DisplayName></uap:Protocol>
+        </uap:Extension>
+      </Extensions>
     </Application>
   </Applications>
   <Capabilities>

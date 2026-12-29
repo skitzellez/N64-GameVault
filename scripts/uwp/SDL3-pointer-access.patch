@@ -22,3 +22,15 @@ diff --git a/src/video/winrt/SDL_winrtvideo.cpp b/src/video/winrt/SDL_winrtvideo
          }
  #endif
      }
+diff --git a/src/core/winrt/SDL_winrtapp_direct3d.cpp b/src/core/winrt/SDL_winrtapp_direct3d.cpp
+--- a/src/core/winrt/SDL_winrtapp_direct3d.cpp
++++ b/src/core/winrt/SDL_winrtapp_direct3d.cpp
+@@ -619,6 +619,8 @@
+ 
+         auto protocolActivatedEventArgs = (Windows::ApplicationModel::Activation::
+             ProtocolActivatedEventArgs^)(args);
++        // Game Vault fork: the host reads each link here (uwp/host/gamevault.cpp)
++        SetEnvironmentVariableW(L"G64_LINK_URI", protocolActivatedEventArgs->Uri->RawUri->Data());
+         auto query = protocolActivatedEventArgs->Uri->QueryParsed;
+ 
+         for (uint32_t i = 0; i < query->Size; i++) {

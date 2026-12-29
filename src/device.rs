@@ -122,6 +122,11 @@ pub fn run_game(
     vi::init(device);
 
     ui::storage::init(&mut device.ui, &device.cart.rom);
+    #[cfg(target_vendor = "uwp")] // Game Vault fork: progress from RetroArch on the first start
+    if device.netplay.is_none() {
+        ui::uwp::import::name_after_game(&mut device.ui);
+        ui::uwp::import::from_retroarch(&device.ui);
+    }
     ui::storage::load_saves(&mut device.ui, &mut device.netplay, device.cart.cic_seed);
     ui::storage::format_saves(device);
 

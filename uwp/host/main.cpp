@@ -17,6 +17,7 @@
 #include <sstream>
 #include <string>
 
+#include "gamevault.h"
 #include "host_log.h"
 #include "probe_server.h"
 #include "remote_control.h"
@@ -233,6 +234,43 @@ bool run_jit_smoke() {
     }
     return true;
 }
+
+// Plays the game of a Game Vault link. Returns what went wrong, for the player, or nothing.
+std::string play_link(const std::filesystem::path& root, const GameVaultLink& link) {
+    const std::string game = utf8(link.game);
+    const std::wstring title = std::filesystem::path(link.game).stem().wstring();
+    gopher64_uwp_clear_resume();
+    SetEnvironmentVariableW(L"G64_GAME_TITLE", title.c_str());
+    std::string error;
+    const std::string staged = g64shell::stage_rom(root, game, error);
+    if (staged.empty()) {
+        log(error);
+        return "The game file could not be read from the drive.";
+    }
+    {
+        // The launcher did not run, so its FPS choice is read here (off unless the player turned it on).
+        std::ifstream fps_file(root / L"shell-fps.txt");
+        int fps = 0;
+        fps_file >> fps;
+        SetEnvironmentVariableW(L"G64_SHOW_FPS", fps ? L"1" : L"0");
+    }
+    gv_session_begin(root.wstring(), link);
+    remote_set_phase("game", utf8(title));
+    int result = run_rust(staged);
+    // The pause menu restarts the renderer for some settings and restores the game (D-45).
+    while (result == 0 && gopher64_uwp_take_restart() && gopher64_uwp_request_resume()) {
+        log("Restarting the renderer with new settings");
+        result = run_rust(staged);
+    }
+    remote_set_phase("returning");
+    gopher64_uwp_clear_resume();
+    gv_session_end();
+    if (result == 0) return {};
+    std::lock_guard<std::mutex> lock(log_mutex);
+    if (last_rust_error.find("Could not read ROM file") != std::string::npos)
+        return "The file is damaged or is not a Nintendo 64 game.";
+    return last_rust_error.empty() ? "The emulator stopped with code " + std::to_string(result) + "." : last_rust_error;
+}
 }
 
 int main(int, char**) {
@@ -278,7 +316,10 @@ int main(int, char**) {
     } catch (Platform::Exception^) {
         log("package/device information unavailable");
     }
-    {
+    // Game Vault fork: the live probe has no password and can start games and read memory over the network, so it
+    // stays off unless a developer puts this file into LocalState.
+    if (std::filesystem::exists(root_path / L"dev-probe.txt")) {
+        SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, "1");  // tests on a PC that is in use
         ProbeHostInfo pinfo;
         pinfo.local_state_dir = root;
         pinfo.package_version = pkg_ver_str;
@@ -354,6 +395,18 @@ int main(int, char**) {
     std::string resumable_rom;
     std::wstring resumable_title;
     for (;;) {
+        GameVaultLink link;
+        if (gv_take_link(link)) {
+            const std::string error = play_link(root_path, link);
+            if (gv_has_link()) continue;  // another game was chosen meanwhile
+            if (!error.empty()) {
+                log("Game Vault game failed: " + error);
+                const std::string text = utf8(std::filesystem::path(link.game).stem().wstring()) + " did not start.\n\n" + error;
+                SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Gopher64 for Game Vault", text.c_str(), nullptr);
+                if (gv_has_link()) continue;  // chosen while the message was open
+            }
+            break;  // SDL opens launchOnExit, back to Game Vault
+        }
         SDL_SetHint(SDL_HINT_JOYSTICK_WGI, "1");
         SDL_SetHint(SDL_HINT_WINRT_HANDLE_BACK_BUTTON, "1");
         if (!SDL_GetHintBoolean(SDL_HINT_JOYSTICK_WGI, false)) {
@@ -422,6 +475,7 @@ int main(int, char**) {
         std::vector<g64shell::Game> remote_games_seen;
         uint64_t remote_games_generation = ~0ull;
         while (running) {
+            if (gv_has_link()) break;  // a game chosen in Game Vault goes first
             SDL_Event event;
             int traced_events = 0;
             if (first_frame) log("First frame: polling events; window flags=" + std::to_string(SDL_GetWindowFlags(window)));
@@ -594,6 +648,7 @@ int main(int, char**) {
         SDL_Quit();
         log("Frontend shut down");
         if (frontend_failed) { result = 1; break; }
+        if (gv_has_link()) continue;
         if (!launch) break;
         remote_set_phase("game", utf8(resumable_title));
         result = run_rust(rom);

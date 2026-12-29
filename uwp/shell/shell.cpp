@@ -360,7 +360,7 @@ Shell::Shell(SDL_Renderer* renderer, ShellOptions options)
     if (!ui_font_) ui_font_ = font_;
     {
         std::ifstream fps_file(options_.local_root / L"shell-fps.txt");
-        int v = 1;
+        int v = 0;
         if (fps_file >> v) show_fps_ = (v != 0);
         SetEnvironmentVariableW(L"G64_SHOW_FPS", show_fps_ ? L"1" : L"0");
     }

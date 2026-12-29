@@ -15,6 +15,8 @@
 #include "pad_glyphs.h"
 #include "soft_raster.h"
 
+extern "C" bool g64_gv_active();  // host/gamevault.cpp
+
 namespace {
 
 constexpr float kCanvasW = 1920.0f, kCanvasH = 1080.0f;
@@ -458,12 +460,12 @@ void paint(const Painter& p, const G64PauseState& state) {
               menu->achievements.empty() ? "" : std::to_string(achievements_done()) + " / " + std::to_string(menu->achievements.size()), kInk, kGreen);
         p.row(kSettings, "Settings", "", kInk);
         p.row(kReset, "Reset Game", "", kInk);
-        p.row(kExit, "Exit to Library", "", kInk);
+        p.row(kExit, g64_gv_active() ? "Return to Game Vault" : "Exit to Library", "", kInk);
         static const char* const kHelp[kMainRows] = {
             "Continue playing.", "Left and Right choose the slot.", "Left and Right choose the slot.",
             "Turn cheats on or off without leaving the game.", "See what you unlocked and what is left.",
             "Picture options for all games.", "Restart the game, like the console's Reset button.",
-            "Go back to your games. Choose Resume there to continue from this point."};
+            (g64_gv_active() ? "Save a state first if you want to continue from this exact point." : "Go back to your games. Choose Resume there to continue from this point.")};
         help = kHelp[menu->row];
         if (menu->row == kLoad && empty) help = "This slot is empty. Left and Right choose another one.";
         if (menu->confirm == kSave) help = "This slot already has a save. Press {A} again to replace it.";

@@ -9,6 +9,7 @@ This package bundles or builds upon the following third-party software:
 |---|---|---|
 | **Gopher64 (upstream)** | GPL-3.0 | https://github.com/gopher64/gopher64 |
 | **Gopher64 UWP port** | GPL-3.0 | https://github.com/marcelofrau/gopher64 |
+| **Gopher64 for Game Vault (this build)** | GPL-3.0 | https://github.com/skitzellez/N64-GameVault |
 | **paraLLEl-RDP / Granite** | MIT | https://github.com/gopher64/parallel-rdp-standalone (upstream: https://github.com/Themaister/parallel-rdp-standalone) |
 | **Mesa / Dozen (`vulkan_dzn.dll`)** | MIT / Khronos | https://github.com/marcelofrau/mesa-uwp (fork of https://github.com/SternXD/mesa-uwp and https://gitlab.freedesktop.org/mesa/mesa) |
 | **DirectX Shader Compiler (`dxil.dll`)** | University of Illinois / NCSA Open Source License | https://github.com/microsoft/DirectXShaderCompiler |
@@ -22,5 +23,6 @@ This package bundles or builds upon the following third-party software:
 ## Source Code Offer (GPL-3.0)
 
 Corresponding source code for this build — including the Gopher64 UWP fork, the Mesa Dozen fork, and the SDL3-uwp patch — is publicly available at:
+- https://github.com/skitzellez/N64-GameVault
 - https://github.com/marcelofrau/gopher64
 - https://github.com/marcelofrau/mesa-uwp

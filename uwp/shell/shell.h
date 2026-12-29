@@ -179,7 +179,7 @@ private:
     std::map<std::string, std::optional<int64_t>> settings_;  // config.json values, read once per page visit
     std::map<std::string, std::string> settings_str_;         // config.json string values (Transfer Pak paths)
     int settings_tab_ = 0;                                    // 0 = Video, 1 = Emulation, 2 = Library & System
-    bool show_fps_ = true;                                    // UWP FPS OSD toggle (persisted in shell-fps.txt)
+    bool show_fps_ = false;                                   // UWP FPS OSD toggle (persisted in shell-fps.txt)
     int transfer_pak_player_ = 0;                             // 0..3 when browsing for GB ROM / Save
     std::string notice_;  // shell-side status line (folder added, setting failed...)
     BrowserMode browser_mode_ = BrowserMode::AddFolder;

@@ -36,7 +36,8 @@
     <OutDir>$(Gopher64Root)out\uwp-host\$(Configuration)\</OutDir>
     <IntDir>$(Gopher64Root)out\uwp-host\obj\$(Configuration)\</IntDir>
     <AppxPackageDir>$(Gopher64Root)out\uwp-host\AppPackages\</AppxPackageDir>
-    <PackageCertificateKeyFile>$(Gopher64Root)out\uwp-host\Gopher64_TemporaryKey.pfx</PackageCertificateKeyFile>
+    <!-- Game Vault fork: signed afterwards with its own key. -->
+    <AppxPackageSigningEnabled>false</AppxPackageSigningEnabled>
     <TargetName>gopher64-uwp</TargetName>
     <LinkIncremental>false</LinkIncremental>
     <RustProfile Condition="'$(Configuration)' == 'Debug'">debug</RustProfile>
@@ -67,6 +68,7 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="host\main.cpp"><CompileAsWinRT>true</CompileAsWinRT></ClCompile>
+    <ClCompile Include="host\gamevault.cpp"><CompileAsWinRT>true</CompileAsWinRT></ClCompile>
     <ClCompile Include="host\dozen_probe.cpp" />
     <ClCompile Include="host\host_log.cpp" />
     <ClCompile Include="host\probe_server.cpp" />
@@ -95,6 +97,8 @@
     <None Include="$(Gopher64Root)out\uwp-deps\bin\SDL3.dll"><DeploymentContent>true</DeploymentContent></None>
     <None Include="$(Gopher64Root)out\uwp-deps\bin\SDL3_ttf.dll"><DeploymentContent>true</DeploymentContent></None>
     <None Include="$(Gopher64DozenDir)\vulkan_dzn.dll"><DeploymentContent>true</DeploymentContent></None>
+    <None Include="$(Gopher64Root)LICENSE"><DeploymentContent>true</DeploymentContent><Link>Licenses\LICENSE.txt</Link></None>
+    <None Include="$(Gopher64Root)docs\xbox-port\THIRD_PARTY_LICENSES.md"><DeploymentContent>true</DeploymentContent><Link>Licenses\THIRD_PARTY_LICENSES.md</Link></None>
     <None Include="$(Gopher64DozenDir)\dxil.dll"><DeploymentContent>true</DeploymentContent></None>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

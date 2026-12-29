@@ -29,7 +29,9 @@ if ($Config -eq 'Debug') {
 
 # --- paths (all relative to repo root) --------------------------------------
 $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
-$sdlSrc   = Join-Path (Split-Path $repoRoot -Parent) "SDL3-uwp"   # ../SDL3-uwp
+# GOPHER64_SDL3_PINNED=1 ignores a sibling checkout (it may be another project's) and clones the pinned revision.
+$sdlSrc   = if ($env:GOPHER64_SDL3_PINNED) { Join-Path $repoRoot "out\uwp-deps-build\no-sibling" }
+            else { Join-Path (Split-Path $repoRoot -Parent) "SDL3-uwp" }   # ../SDL3-uwp
 $out      = Join-Path $repoRoot "out\uwp-deps"
 $work     = Join-Path $repoRoot "out\uwp-deps-build"
 $ttfSrc   = Join-Path $work "SDL_ttf"

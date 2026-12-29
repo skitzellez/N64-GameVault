@@ -57,6 +57,8 @@ unsafe extern "C" {
     fn g64_pause_cheat_choice(index: i32) -> i32;
     // uwp/compat/pause_achievements.c
     fn g64_uwp_pause_list_achievements();
+    // uwp/host/gamevault.cpp: another game was chosen in Game Vault
+    fn g64_gv_link_waiting() -> bool;
     // parallel-rdp/interface.cpp
     fn g64_uwp_set_live_video(crt: bool, integer_scaling: bool, widescreen: bool, show_fps: bool);
 }
@@ -90,6 +92,9 @@ pub(crate) fn take_restart() -> bool {
 pub(crate) fn maybe_run(device: &mut device::Device) {
     if let Some(netplay) = &device.netplay {
         return super::netplay::abi::in_game(netplay);
+    }
+    if device.cpu.running && unsafe { g64_gv_link_waiting() } {
+        return push_exit();
     }
     if !REQUESTED.swap(false, Ordering::Relaxed)
         || !device.cpu.running
@@ -137,6 +142,9 @@ fn run(device: &mut device::Device) {
     let started = Instant::now();
     let mut changed = false;
     let action = loop {
+        if unsafe { g64_gv_link_waiting() } {
+            break ACTION_EXIT;
+        }
         let Some(buttons) = poll(&mut device.ui) else {
             break ACTION_NONE; // the window is closing
         };
