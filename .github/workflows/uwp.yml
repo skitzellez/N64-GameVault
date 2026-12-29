@@ -276,7 +276,7 @@ jobs:
 
       - name: Create draft release
         if: steps.existing.outputs.skip != 'true'
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           name: Gopher64 UWP ${{ needs.build.outputs.version }}
           tag_name: uwp-v${{ needs.build.outputs.version }}
