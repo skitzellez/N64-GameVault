@@ -41,4 +41,12 @@
     <rescap:Capability Name="expandedResources" />
     <rescap:Capability Name="codeGeneration" />
   </Capabilities>
+  <!-- Game Vault's shared "games" folder: network games are copied there -->
+  <Extensions>
+    <Extension Category="windows.publisherCacheFolders">
+      <PublisherCacheFolders>
+        <Folder Name="games" />
+      </PublisherCacheFolders>
+    </Extension>
+  </Extensions>
 </Package>

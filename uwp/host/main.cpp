@@ -238,7 +238,7 @@ bool run_jit_smoke() {
 // Plays the game of a Game Vault link. Returns what went wrong, for the player, or nothing.
 std::string play_link(const std::filesystem::path& root, const GameVaultLink& link) {
     const std::string game = utf8(link.game);
-    const std::wstring title = std::filesystem::path(link.game).stem().wstring();
+    const std::wstring title = gv_game_name(link);
     gopher64_uwp_clear_resume();
     SetEnvironmentVariableW(L"G64_GAME_TITLE", title.c_str());
     std::string error;
@@ -401,7 +401,7 @@ int main(int, char**) {
             if (gv_has_link()) continue;  // another game was chosen meanwhile
             if (!error.empty()) {
                 log("Game Vault game failed: " + error);
-                const std::string text = utf8(std::filesystem::path(link.game).stem().wstring()) + " did not start.\n\n" + error;
+                const std::string text = utf8(gv_game_name(link)) + " did not start.\n\n" + error;
                 SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Gopher64 for Game Vault", text.c_str(), nullptr);
                 if (gv_has_link()) continue;  // chosen while the message was open
             }

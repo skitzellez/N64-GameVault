@@ -228,14 +228,21 @@ extern "C" bool g64_gv_link_waiting() {
     return false;
 }
 
+std::wstring gv_game_name(const GameVaultLink& link) {
+    std::wstring name = link.game.substr(link.game.find_last_of(L"\\/") + 1);  // npos + 1 = 0: no folder
+    if (const size_t dot = name.rfind(L'.'); dot != std::wstring::npos) name.resize(dot);
+    // Game Vault's copy of a network game: "<name> [net 1a2b3c4d]". The saves belong to the game itself.
+    if (const size_t net = name.rfind(L" [net "); net != std::wstring::npos && name.back() == L']') name.resize(net);
+    return name;
+}
+
 void gv_session_begin(const std::wstring& local_state, const GameVaultLink& link) {
     gv_session_end();
     active = true;
     current_game = link.game;
     local_root = local_state;
     home_folder = link.home;
-    current_stem = link.game.substr(link.game.find_last_of(L"\\/") + 1);  // npos + 1 = 0: no folder
-    if (const size_t dot = current_stem.rfind(L'.'); dot != std::wstring::npos) current_stem.resize(dot);
+    current_stem = gv_game_name(link);
     SetEnvironmentVariableW(kStemVariable, current_stem.c_str());
     if (home_folder.empty()) {
         SetEnvironmentVariableW(kImportVariable, nullptr);

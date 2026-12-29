@@ -13,6 +13,9 @@ bool gv_take_link(GameVaultLink& link);  // true once per link that names a game
 bool gv_has_link();                      // one is waiting (cheap)
 bool gv_active();                        // the running game was started by Game Vault
 
+// The game's own name: file name without folder, extension and the " [net ...]" of a network copy.
+std::wstring gv_game_name(const GameVaultLink& link);
+
 // Copies the game's files from <home>\saves\Gopher64 and states\Gopher64 into LocalState\data and keeps the drive
 // up to date while the game runs. Works on LocalState so a slow or unplugged drive never stalls the game.
 void gv_session_begin(const std::wstring& local_state, const GameVaultLink& link);
